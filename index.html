@@ -1,0 +1,338 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Grocery Goose</title>
+<meta name="claude:search" content="Grocery Goose is a meal planner that turns a number of days into a grocery shopping list. Pick how many days to shop for, choose a dinner for each two-day block plus breakfasts and lunches, mark who is eating each day, and get a combined list grouped by store aisle, with package sizes, tick boxes and a copy button. Looks like a red market banner, with a cartoon goose pushing a shopping cart, over a paper receipt.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Rubik:wght@400;500;700&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;
+--bg:light-dark(#fff8f1,#1c1311);--ink:light-dark(#2a1a14,#f6ebe4);--mute:light-dark(#7a6158,#bba59b);
+--red:light-dark(#d93a26,#b8301f);--green:light-dark(#3d6b2c,#8cc276);--yel:#ffd23f;
+--card:light-dark(#ffffff,#2a1d1a);--line:light-dark(#ecdcd0,#46332d);--paper:light-dark(#ffffff,#f3ebe2)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html,body{margin:0}
+body{background:var(--bg);color:var(--ink);font:16px/1.5 Rubik,system-ui,sans-serif;overflow-x:clip}
+header{background:var(--red);color:#fff;padding:28px max(5vw,16px) 64px}
+header h1{margin:0;font-size:clamp(32px,5vw,48px);line-height:1.05;font-weight:700}
+.brand{display:flex;align-items:center;gap:14px}
+.brand svg{width:clamp(88px,14vw,124px);height:auto;flex:none}
+@media(prefers-reduced-motion:no-preference){.sweat{animation:drip 1.6s ease-in infinite}.sweat.b{animation-delay:.8s}}
+@keyframes drip{0%{transform:translateY(0);opacity:1}80%{opacity:1}100%{transform:translateY(7px);opacity:0}}
+header p{margin:8px 0 0;max-width:62ch;opacity:.92}
+main{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:24px;max-width:1240px;margin:-40px auto 0;padding:0 max(5vw,16px) 48px;align-items:start}
+@media(max-width:860px){main{grid-template-columns:minmax(0,1fr)}}
+section{background:var(--card);border-radius:14px;padding:20px;box-shadow:0 2px 0 var(--line)}
+h2{margin:0 0 12px;font-size:22px;line-height:1.15}
+.row{display:flex;flex-wrap:wrap;gap:12px 20px;align-items:end;margin-bottom:18px}
+label.f{display:grid;gap:4px;font-weight:500;font-size:15px}
+.step{display:flex;align-items:center;border:2px solid var(--line);border-radius:10px;overflow:hidden}
+.step button{width:44px;height:44px;border:0;background:transparent;color:var(--ink);font:700 22px Rubik,sans-serif;cursor:pointer}
+.step input{width:56px;height:44px;border:0;text-align:center;font:700 20px Rubik,sans-serif;background:transparent;color:var(--ink);-moz-appearance:textfield}
+.step input::-webkit-inner-spin-button{appearance:none}
+select{height:44px;font:16px Rubik,sans-serif;padding:0 10px;border:2px solid var(--line);border-radius:10px;background:var(--card);color:var(--ink);max-width:100%;width:100%}
+.row select{width:auto}
+button.btn{min-height:44px;padding:0 16px;border-radius:10px;border:2px solid var(--ink);background:transparent;color:var(--ink);font:500 16px Rubik,sans-serif;cursor:pointer}
+button.btn.solid{background:var(--ink);color:var(--bg)}
+:focus-visible{outline:3px solid var(--yel);outline-offset:2px}
+.slots{display:grid;gap:12px}
+.slot{border:2px solid var(--line);border-radius:12px;padding:12px 14px;display:grid;gap:10px}
+.slot > b{font-size:15px;color:var(--mute);font-weight:500}
+.meals{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:8px 10px}
+.meals label{display:grid;gap:2px;font-size:13px;color:var(--mute)}
+.meals .din{grid-column:1/-1}
+.meals .din select{font-weight:500}
+@media(max-width:420px){.meals{grid-template-columns:minmax(0,1fr)}}
+.days{display:flex;flex-wrap:wrap;gap:8px}
+.tog{min-height:44px;padding:0 14px;border-radius:999px;border:2px solid var(--line);background:transparent;color:var(--mute);font:15px Rubik,sans-serif;cursor:pointer}
+.tog[aria-pressed=true]{background:var(--green);border-color:var(--green);color:#fff}
+:root[data-theme=dark] .tog[aria-pressed=true]{color:#10200a}
+@media(prefers-color-scheme:dark){:root:not([data-theme=light]) .tog[aria-pressed=true]{color:#10200a}}
+.por{font-size:14px;color:var(--mute)}
+#list{background:var(--paper);color:#2a1a14;position:relative;padding-bottom:36px;border-radius:14px 14px 0 0;
+  -webkit-mask:linear-gradient(#000 0 0) top/100% calc(100% - 12px) no-repeat,conic-gradient(from -45deg at bottom,#0000,#000 1deg 89deg,#0000 90deg) bottom/24px 12px repeat-x;
+  mask:linear-gradient(#000 0 0) top/100% calc(100% - 12px) no-repeat,conic-gradient(from -45deg at bottom,#0000,#000 1deg 89deg,#0000 90deg) bottom/24px 12px repeat-x}
+#list .btn{border-color:#2a1a14;color:#2a1a14}#list .btn.solid{background:#2a1a14;color:#fff}
+#sum{margin:-6px 0 14px;color:#7a6158}
+h3{margin:18px 0 6px;font-size:16px;color:#d93a26;border-bottom:2px dashed #ecdcd0;padding-bottom:4px}
+ul{list-style:none;margin:0;padding:0}
+li label{display:grid;grid-template-columns:28px minmax(0,1fr) auto;gap:4px 10px;align-items:start;padding:8px 0;cursor:pointer;border-bottom:1px solid #f3e7dd}
+li input{width:22px;height:22px;margin:1px 0 0;accent-color:#3d6b2c}
+li .nm{font-weight:500}
+li .sz{font-weight:400;color:#7a6158}
+li .q{font-weight:700;text-align:end;white-space:nowrap}
+li .why{grid-column:2/4;font-size:13px;color:#7a6158;margin-top:-4px}
+li input:checked~span{text-decoration:line-through;opacity:.45}
+.tools{display:flex;flex-wrap:wrap;gap:10px;margin-top:18px}
+#msg{font-size:14px;color:#3d6b2c;align-self:center}
+.note{font-size:13px;color:var(--mute);margin:14px 0 0}
+#list .note{color:#7a6158}
+#list .note a{color:inherit}
+@media(prefers-reduced-motion:no-preference){.tog,button{transition:background .15s}}
+</style>
+</head>
+<body>
+<header>
+  <div class="brand">
+    <svg viewBox="0 0 130 100" role="img" aria-label="A stressed goose pushing a shopping cart">
+      <g stroke="#2a1a14" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+        <!-- cart -->
+        <path d="M60 36 L68 36 L74 66 L116 66 L122 40 L70 40" fill="#fff" fill-opacity=".25"/>
+        <path d="M71 47 L120 47 M73 56 L118 56 M84 40 L86 66 M98 40 L99 66 M110 40 L109 66" stroke-width="1.6"/>
+        <path d="M74 66 L72 74 L116 74" fill="none"/>
+        <circle cx="80" cy="82" r="5" fill="#2a1a14"/>
+        <circle cx="110" cy="82" r="5" fill="#2a1a14"/>
+        <!-- legs -->
+        <path d="M30 74 L28 88 L22 91 M38 74 L42 88 L48 90" stroke="#f28c28" stroke-width="3" fill="none"/>
+        <!-- body -->
+        <path d="M10 60 C8 48 22 42 36 46 C48 50 52 58 50 66 C47 76 30 80 18 74 C12 71 6 70 4 64 C8 64 10 62 10 60 Z" fill="#fff"/>
+        <!-- neck and head -->
+        <path d="M40 50 C44 40 38 30 40 20 C42 12 54 10 57 18 C58 24 52 28 50 34 C48 40 50 46 48 52" fill="#fff"/>
+        <path d="M56 17 L68 20 L56 24 Z" fill="#f28c28"/>
+        <circle cx="49" cy="21" r="3.6" fill="#fff" stroke-width="1.6"/>
+        <circle cx="49.8" cy="21.4" r="1.7" fill="#2a1a14" stroke="none"/>
+        <path d="M45 16.8 L53 14.2" stroke-width="2" fill="none"/>
+        <path d="M57 23 L64 22" stroke-width="1.6"/>
+        <!-- wing reaching forward to the handle, in front of the body and clear of the neck -->
+        <path d="M38 64 C46 60 54 50 60 38 C63 41 63 46 60 51 C62 52 61 56 57 58 C58 60 55 63 50 64 C46 66 41 66 38 64 Z" fill="#f4efec"/>
+      </g>
+      <!-- sweat -->
+      <path class="sweat" d="M36 8 C34 12 34 14 36 14 C38 14 38 12 36 8 Z" fill="#8fd3ff" stroke="#2a1a14" stroke-width="1.2"/>
+      <path class="sweat b" d="M31 18 C29 22 29 24 31 24 C33 24 33 22 31 18 Z" fill="#8fd3ff" stroke="#2a1a14" stroke-width="1.2"/>
+    </svg>
+    <h1>Grocery Goose</h1>
+  </div>
+</header>
+<main>
+  <section id="plan">
+    <h2>Plan</h2>
+    <div class="row">
+      <label class="f">Days to shop for
+        <span class="step"><button type="button" id="dn" aria-label="Fewer days">−</button><input id="days" type="number" min="1" max="14" value="6" inputmode="numeric"><button type="button" id="up" aria-label="More days">+</button></span>
+      </label>
+      <button type="button" class="btn" id="shuf">Shuffle dinners</button>
+    </div>
+    <div class="slots" id="slots"></div>
+  </section>
+  <section id="list">
+    <h2>Shopping list</h2>
+    <p id="sum"></p>
+    <div id="items"></div>
+    <div class="tools">
+      <button type="button" class="btn solid" id="copy">Copy list</button>
+      <button type="button" class="btn" id="clr">Clear ticks</button>
+      <span id="msg" role="status"></span>
+    </div>
+  </section>
+</main>
+<script>
+{
+// ---------- Ingredients: how each one is bought ----------
+// u = unit the recipes use. buy = [how many u in one package, package size as sold]. step = sold by weight, round up to this.
+// p = pantry staple: listed to check, no amount (size optional).
+const C = {
+  blackBeans:{n:'Black beans',a:'Canned & dry',u:'can',buy:[1,'15 oz can']},
+  kidney:{n:'Dark red kidney beans',a:'Canned & dry',u:'can',buy:[1,'15.5 oz can']},
+  redBeans:{n:'Red beans',a:'Canned & dry',u:'can',buy:[1,'15.5 oz can']},
+  cannellini:{n:'Cannellini beans',a:'Canned & dry',u:'can',buy:[1,'15.5 oz can']},
+  chickpeas:{n:'Chickpeas',a:'Canned & dry',u:'can',buy:[1,'15.5 oz can']},
+  corn:{n:'Whole kernel corn',a:'Canned & dry',u:'can',buy:[1,'15.25 oz can']},
+  crushedTom:{n:'Crushed tomatoes',a:'Canned & dry',u:'can',buy:[1,'28 oz can']},
+  greenChiles:{n:'Diced green chiles',a:'Canned & dry',u:'can',buy:[1,'4 oz can']},
+  broth:{n:'Vegetable broth',a:'Canned & dry',u:'cup',buy:[4,'32 oz carton']},
+  rice:{n:'Long grain rice',a:'Canned & dry',u:'cups dry',buy:[5,'2 lb bag']},
+  pasta:{n:'Pasta',a:'Canned & dry',u:'oz',buy:[16,'16 oz box']},
+  chips:{n:'Tortilla chips',a:'Canned & dry',u:'oz',buy:[13,'13 oz bag']},
+  marinara:{n:'Marinara sauce',a:'Canned & dry',u:'jar',buy:[1,'24 oz jar']},
+  pesto:{n:'Basil pesto',a:'Canned & dry',u:'oz',buy:[8.1,'8.1 oz jar']},
+  tacoSeason:{n:'Taco seasoning',a:'Canned & dry',u:'packet',buy:[1,'1.25 oz packet']},
+  salsa:{n:'Chunky salsa',a:'Canned & dry',u:'oz',buy:[16,'16 oz jar']},
+  tortellini:{n:'Three cheese tortellini',a:'Canned & dry',u:'oz',buy:[12,'12 oz bag, dried']},
+  tomatoSoup:{n:'Condensed tomato soup',a:'Canned & dry',u:'can',buy:[1,'10.75 oz can']},
+  enchSauce:{n:'Red enchilada sauce',a:'Canned & dry',u:'can',buy:[1,'19 oz can']},
+  gnocchi:{n:'Potato gnocchi',a:'Dairy & eggs',u:'oz',buy:[17.6,'17.6 oz pack, refrigerated']},
+  belvita:{n:'belVita breakfast biscuits',a:'Canned & dry',u:'pack',buy:[5,'box of 5 packs, 8.8 oz']},
+  bellPepper:{n:'Bell pepper',a:'Produce',u:'',buy:[1,'each']},
+  onion:{n:'Yellow onion',a:'Produce',u:'',buy:[1,'each']},
+  jalapeno:{n:'Jalapeño',a:'Produce',u:'',buy:[1,'each']},
+  potatoes:{n:'Russet potatoes',a:'Produce',u:'potato',buy:[8,'5 lb bag, about 8 potatoes']},
+  spinach:{n:'Baby spinach',a:'Produce',u:'oz',buy:[6,'6 oz bag']},
+  lettuce:{n:'Romaine hearts',a:'Produce',u:'heart',buy:[3,'3-count bag']},
+  guac:{n:'Guacamole',a:'Produce',u:'oz',buy:[15,'15 oz tub']},
+  blueberries:{n:'Blueberries',a:'Produce',u:'oz',buy:[11,'1 pint, about 11 oz']},
+  meat:{n:'Beef or chicken',a:'Meat & deli',u:'lb',step:.25},
+  groundBeef:{n:'Ground beef',a:'Meat & deli',u:'lb',buy:[1,'1 lb roll']},
+  deliMeat:{n:'Sliced deli meat',a:'Meat & deli',u:'oz',buy:[9,'9 oz pack']},
+  provolone:{n:'Sliced cheese',a:'Meat & deli',u:'slice',buy:[12,'8 oz pack, 12 slices']},
+  mexCheese:{n:'Shredded Mexican cheese',a:'Dairy & eggs',u:'oz',buy:[8,'8 oz bag']},
+  mozz:{n:'Shredded mozzarella',a:'Dairy & eggs',u:'oz',buy:[8,'8 oz bag']},
+  ricotta:{n:'Ricotta cheese',a:'Dairy & eggs',u:'oz',buy:[15,'15 oz tub']},
+  feta:{n:'Crumbled feta',a:'Dairy & eggs',u:'oz',buy:[6,'6 oz tub']},
+  sourCream:{n:'Sour cream',a:'Dairy & eggs',u:'tbsp',buy:[32,'16 oz tub']},
+  butter:{n:'Butter',a:'Dairy & eggs',u:'tbsp',buy:[32,'16 oz box, 4 sticks']},
+  eggs:{n:'Eggs',a:'Dairy & eggs',u:'egg',buy:[12,'12 count']},
+  creamCheese:{n:'Cream cheese',a:'Dairy & eggs',u:'oz',buy:[8,'8 oz brick']},
+  tortillas:{n:'Flour tortillas',a:'Bread & tortillas',u:'tortilla',buy:[10,'10 count']},
+  buns:{n:'Hamburger buns',a:'Bread & tortillas',u:'bun',buy:[8,'8 count']},
+  bagels:{n:'Bagels',a:'Bread & tortillas',u:'bagel',buy:[6,'6 count, 20 oz']},
+  bread:{n:'Sandwich bread',a:'Bread & tortillas',u:'slice',buy:[22,'20 oz loaf']},
+  hashbrowns:{n:'Shredded hash browns',a:'Frozen',u:'oz',buy:[26,'26 oz bag']},
+  fries:{n:'Frozen fries',a:'Frozen',u:'oz',buy:[32,'32 oz bag']},
+  veggiePatty:{n:'Veggie burgers',a:'Frozen',u:'patty',buy:[4,'4 count, 9.5 oz']},
+  honey:{n:'Honey',p:1,size:'12 oz bottle'}, mayo:{n:'Mayonnaise',p:1,size:'30 fl oz jar'},
+  pb:{n:'Peanut butter',p:1,size:'16 oz jar'}, jelly:{n:'Grape jelly',p:1,size:'18 oz jar'},
+  hotSauce:{n:'Hot sauce',p:1}, chiliPowder:{n:'Chili powder',p:1}, cumin:{n:'Cumin',p:1},
+  parm:{n:'Grated parmesan',p:1}, buffalo:{n:'Buffalo sauce',p:1}, ranch:{n:'Blue cheese or ranch dressing',p:1},
+  limeJuice:{n:'Lime juice',p:1}, bbq:{n:'BBQ sauce',p:1}
+};
+// ---------- Dinners: amount per regular portion. 'm' = meat eater only, 'c' = veggie only ----------
+const R = [
+  {n:'Burrito bowls',c:'Mexican',i:[['blackBeans',.33],['meat',.25,'m'],['bellPepper',.33],['rice',.33],['tacoSeason',.25],['onion',.25],['guac',2],['hotSauce'],['mexCheese',3],['sourCream',4]]},
+  {n:'Breakfast tacos',c:'Mexican',i:[['tortillas',3],['hashbrowns',4],['mexCheese',3],['eggs',3],['hotSauce']]},
+  {n:'Chili nachos',c:'Mexican',i:[['blackBeans',.25],['kidney',.25],['redBeans',.25],['chiliPowder'],['tacoSeason',.25],['onion',.25],['mexCheese',4],['sourCream',4],['chips',2.5],['crushedTom',.2]]},
+  {n:'Pasta with red sauce',c:'Italian',i:[['pasta',4],['marinara',.33],['ricotta',3],['spinach',1.5],['parm']]},
+  {n:'Pizza beans',c:'Italian',i:[['cannellini',.5],['marinara',.25],['spinach',1.5],['mozz',4],['parm']]},
+  {n:'Pesto beans',c:'Italian',i:[['cannellini',.5],['pesto',1.5],['spinach',1.5],['mozz',4],['parm']]},
+  {n:'Buffalo chickpea tacos',c:'American',i:[['chickpeas',.5],['buffalo'],['tortillas',3],['ranch'],['lettuce',.33],['mexCheese',3]]},
+  {n:'White bean chili',c:'Mexican',i:[['cannellini',.5],['greenChiles',.25],['corn',.25],['broth',.5],['cumin'],['tacoSeason',.25],['chips',1.5],['sourCream',4],['mexCheese',3]]},
+  {n:'Black bean and corn tacos',c:'Mexican',i:[['tortillas',3],['blackBeans',.33],['corn',.25],['feta',3],['jalapeno',.33],['limeJuice'],['tacoSeason',.2]]},
+  {n:'Burgers',c:'American',i:[['buns',1],['groundBeef',.25,'m'],['veggiePatty',1,'c'],['bbq'],['onion',.15],['fries',5]]},
+  {n:'Loaded baked potatoes',c:'American',i:[['potatoes',2],['butter',1],['mexCheese',3],['sourCream',4],['onion',.15]]},
+  {n:'Black bean quesadillas',c:'Mexican',i:[['tortillas',2],['mexCheese',4],['blackBeans',.25],['meat',.25,'m'],['salsa',2],['sourCream',4]]},
+  {n:'Tortellini with pesto',c:'Italian',i:[['tortellini',5],['pesto',2],['spinach',1.5],['parm']]},
+  {n:'Tomato soup and grilled cheese',c:'American',i:[['tomatoSoup',.5],['bread',2],['provolone',3],['butter',1]]},
+  {n:'Sheet-pan gnocchi',c:'Italian',i:[['gnocchi',5],['bellPepper',.5],['onion',.25],['marinara',.25],['mozz',4]]},
+  {n:'Enchilada casserole',c:'Mexican',i:[['tortillas',2],['blackBeans',.33],['corn',.25],['enchSauce',.16],['mexCheese',4],['sourCream',4]]}
+];
+// ---------- Breakfasts and lunches: meat eater only, amount per day ----------
+const B = [
+  {n:'Bagel & berries',i:[['bagels',1],['creamCheese',1],['blueberries',2],['honey']]},
+  {n:'belVita biscuits',i:[['belvita',1]]}
+];
+const L = [
+  {n:'Deli sandwich',i:[['bread',2],['deliMeat',2],['provolone',1],['mayo']]},
+  {n:'PB&J',i:[['bread',2],['pb'],['jelly']]}
+];
+const AISLES = ['Produce','Meat & deli','Dairy & eggs','Bread & tortillas','Canned & dry','Frozen'];
+const KEY = 'grocery-maker-v1';
+const $ = id => document.getElementById(id);
+const esc = s => String(s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+
+let S;
+function shuffled(){const a=R.map((_,i)=>i);for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a}
+function newSlot(m,i){return {m,b:i%B.length,l:i%L.length,cal:[true,true]}}
+// Random dinners never put the same cuisine on back-to-back blocks, and avoid repeating a dinner when possible.
+const CUIS=['Mexican','Italian','American'];
+function pick(prevC,used){const o=shuffled();return o.find(x=>!used.includes(x)&&R[x].c!==prevC)??o.find(x=>R[x].c!==prevC)??o[0]}
+function plan(n){const out=[];for(let i=0;i<n;i++)out.push(pick(i?R[out[i-1]].c:null,out));return out}
+function fresh(){return {days:6,calx:2,slots:plan(7).map((m,k)=>newSlot(m,k)),checked:[]}}
+function save(){try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}}
+function nSlots(){return Math.ceil(S.days/2)}
+function ensure(){while(S.slots.length<nSlots()){const used=S.slots.map(s=>s.m),last=S.slots[S.slots.length-1];S.slots.push(newSlot(pick(last?R[last.m].c:null,used),S.slots.length))}}
+
+function portions(i){const s=S.slots[i],first=i*2+1,len=Math.min(2,S.days-i*2);let m=0,c=0;for(let d=0;d<len;d++){m+=1;if(s.cal[d])c+=S.calx}return {m,c,len,first}}
+const opt=(arr,none)=>(none?'<option value="-1">None</option>':'')+arr.map((r,k)=>`<option value="${k}">${esc(r.n)}</option>`).join('');
+
+function drawPlan(){
+  $('days').value=S.days;
+  const dO=CUIS.map(c=>`<optgroup label="${c}">`+R.map((r,k)=>r.c===c?`<option value="${k}">${esc(r.n)}</option>`:'').join('')+'</optgroup>').join(''),bO=opt(B,1),lO=opt(L,1);
+  $('slots').innerHTML=S.slots.slice(0,nSlots()).map((s,i)=>{
+    const p=portions(i);
+    const label=p.len===2?`Days ${p.first}–${p.first+1}`:`Day ${p.first}`;
+    const togs=[...Array(p.len)].map((_,d)=>`<button type="button" class="tog" data-s="${i}" data-d="${d}" aria-pressed="${s.cal[d]}">Day ${p.first+d}: ${s.cal[d]?'Veggie eating':'Veggie away'}</button>`).join('');
+    const tot=p.m+p.c;
+    return `<div class="slot"><b>${label}</b>
+      <div class="meals">
+        <label class="din">Dinner<select id="meal${i}" data-s="${i}" data-k="m">${dO}</select></label>
+        <label>Breakfast<select id="bk${i}" data-s="${i}" data-k="b">${bO}</select></label>
+        <label>Lunch<select id="ln${i}" data-s="${i}" data-k="l">${lO}</select></label>
+      </div>
+      <div class="days">${togs}</div><div class="por">Dinner: ${tot} portion${tot===1?'':'s'} (meat eater ${p.m}, veggie ${p.c})</div></div>`}).join('');
+  S.slots.slice(0,nSlots()).forEach((s,i)=>{$('meal'+i).value=String(s.m);$('bk'+i).value=String(s.b);$('ln'+i).value=String(s.l)});
+}
+
+function compute(){
+  const need={},why={},pantry={};
+  const add=(r,list,por)=>r.i.forEach(([k,amt,who])=>{
+    const c=C[k];
+    if(c.p){(pantry[k]??=new Set()).add(r.n);return}
+    const n=who==='m'?por.m:who==='c'?por.c:por.m+por.c;
+    if(!n)return;
+    need[k]=(need[k]||0)+amt*n;(why[k]??=new Set()).add(r.n);
+  });
+  S.slots.slice(0,nSlots()).forEach((s,i)=>{
+    const p=portions(i);
+    add(R[s.m],R,p);
+    const maddy={m:p.len,c:0};
+    if(s.b>=0)add(B[s.b],B,maddy);
+    if(s.l>=0)add(L[s.l],L,maddy);
+  });
+  return {need,why,pantry};
+}
+function qty(k,n){
+  const c=C[k];
+  if(c.step){const a=Math.ceil(n/c.step-1e-9)*c.step;return {q:`${+a.toFixed(2)} ${c.u}`,sz:'',d:''}}
+  const [per,sz]=c.buy,cnt=Math.max(1,Math.ceil(n/per-1e-9));
+  const d=per!==1?`about ${+n.toFixed(1)} ${c.u}${c.u&&n>1&&!/oz|lb|tbsp|dry/.test(c.u)?(c.u==='patty'?'':'s'):''} needed`.replace('pattys','patties').replace('potatos','potatoes'):'';
+  return {q:'× '+cnt,sz,d};
+}
+function row(k,name,sz,q,why){
+  return `<li><label><input type="checkbox" data-k="${k}"${S.checked.includes(k)?' checked':''}><span class="nm">${esc(name)}${sz?` <span class="sz">(${esc(sz)})</span>`:''}</span><span class="q">${esc(q)}</span><span class="why">${esc(why)}</span></label></li>`;
+}
+function drawList(){
+  const {need,why,pantry}=compute();
+  let html='',count=0;
+  AISLES.forEach(a=>{
+    const ks=Object.keys(need).filter(k=>C[k].a===a).sort((x,y)=>C[x].n.localeCompare(C[y].n));
+    if(!ks.length)return;
+    html+=`<h3>${esc(a)}</h3><ul>`+ks.map(k=>{count++;const {q,sz,d}=qty(k,need[k]);
+      return row(k,C[k].n,sz,q,[...why[k]].join(', ')+(d?' · '+d:''))}).join('')+'</ul>';
+  });
+  const pk=Object.keys(pantry).sort((x,y)=>C[x].n.localeCompare(C[y].n));
+  if(pk.length)html+=`<h3>Check the pantry</h3><ul>`+pk.map(k=>{count++;return row(k,C[k].n,C[k].size,'',[...pantry[k]].join(', ')+(C[k].size?' · buy 1 if you are out':''))}).join('')+'</ul>';
+  $('items').innerHTML=html;
+  const meals=nSlots();
+  $('sum').textContent=`${count} items for ${meals} dinner${meals===1?'':'s'} over ${S.days} day${S.days===1?'':'s'}`;
+}
+function draw(){ensure();drawPlan();drawList();save()}
+
+function setDays(n){S.days=Math.min(14,Math.max(1,n|0||1));draw()}
+$('dn').addEventListener('click',()=>setDays(S.days-1));
+$('up').addEventListener('click',()=>setDays(S.days+1));
+$('days').addEventListener('change',e=>setDays(+e.target.value));
+$('shuf').addEventListener('click',()=>{const p=plan(S.slots.length);S.slots=S.slots.map((s,i)=>({...s,m:p[i]}));draw()});
+$('slots').addEventListener('change',e=>{const t=e.target;if(t.dataset.s==null)return;S.slots[+t.dataset.s][t.dataset.k]=+t.value;const id=t.id;draw();$(id)&&$(id).focus()});
+$('slots').addEventListener('click',e=>{const b=e.target.closest('.tog');if(!b)return;const s=S.slots[+b.dataset.s];s.cal[+b.dataset.d]=!s.cal[+b.dataset.d];draw();const nb=document.querySelector(`.tog[data-s="${b.dataset.s}"][data-d="${b.dataset.d}"]`);nb&&nb.focus()});
+$('items').addEventListener('change',e=>{const k=e.target.dataset.k;if(!k)return;const set=new Set(S.checked);e.target.checked?set.add(k):set.delete(k);S.checked=[...set];save()});
+$('clr').addEventListener('click',()=>{S.checked=[];drawList();save()});
+$('copy').addEventListener('click',async()=>{
+  const lines=[];document.querySelectorAll('#items h3, #items li').forEach(el=>{
+    if(el.tagName==='H3')lines.push('',el.textContent.toUpperCase());
+    else{const q=el.querySelector('.q').textContent;lines.push(`- ${el.querySelector('.nm').textContent}${q?' '+q:''}`)}});
+  const meals=S.slots.slice(0,nSlots()).map(s=>R[s.m].n).join(', ');
+  const txt=`Groceries for ${S.days} days (dinners: ${meals})\n`+lines.join('\n');
+  try{await navigator.clipboard.writeText(txt);$('msg').textContent='Copied'}catch(err){$('msg').textContent='Copy was blocked by the browser'}
+  setTimeout(()=>{$('msg').textContent=''},2500);
+});
+
+function start(d){
+  let saved=null;try{saved=JSON.parse(localStorage.getItem(KEY))}catch(e){}
+  S=(d&&d.slots)?d:(saved&&saved.slots?saved:fresh());
+  if(!Array.isArray(S.checked))S.checked=[];
+  S.calx=2;
+  S.slots.forEach((s,i)=>{
+    if(!(s.m>=0&&s.m<R.length))s.m=0;
+    if(!(s.b>=-1&&s.b<B.length))s.b=i%B.length;
+    if(!(s.l>=-1&&s.l<L.length))s.l=i%L.length;
+  });
+  draw();
+}
+window.claude?.hot?.snapshot?.(()=>S);
+window.claude?.hot?.ready?window.claude.hot.ready(start):start(window.claude?.hot?.data??{});
+}
+</script>
+</body>
+</html>

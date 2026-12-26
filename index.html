@@ -250,7 +250,7 @@ function drawPlan(){
         <label>Breakfast<select id="bk${i}" data-s="${i}" data-k="b">${bO}</select></label>
         <label>Lunch<select id="ln${i}" data-s="${i}" data-k="l">${lO}</select></label>
       </div>
-      <div class="days">${togs}</div><div class="por">Dinner: ${tot} portion${tot===1?'':'s'} (meat eater ${p.m}, veggie ${p.c})</div></div>`}).join('');
+      <div class="days">${togs}</div><div class="por">Dinner portions: ${p.m} for meat eater, ${p.c} for veggie</div></div>`}).join('');
   S.slots.slice(0,nSlots()).forEach((s,i)=>{$('meal'+i).value=String(s.m);$('bk'+i).value=String(s.b);$('ln'+i).value=String(s.l)});
 }
 
